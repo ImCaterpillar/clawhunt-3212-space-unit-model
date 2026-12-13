@@ -1,0 +1,62 @@
+postgres (PostgreSQL) 16.2
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- python3
+rootdir: .
+collecting ... collected 15 items
+
+tests/test_model_contract.py::test_identity_scope_and_audit_fields[Floor] PASSED
+tests/test_model_contract.py::test_identity_scope_and_audit_fields[SpaceUnit] PASSED
+tests/test_model_contract.py::test_unit_storage_and_default_fetch PASSED
+tests/test_model_contract.py::test_refuse_unrelated_database PASSED
+tests/test_space_postgres.py::test_migration_up_down_up_without_model_drift alembic upgrade head
+alembic check
+No new upgrade operations detected.
+alembic downgrade -1
+alembic upgrade head
+alembic check
+No new upgrade operations detected.
+PASSED
+tests/test_space_postgres.py::test_default_matrix_is_enforced_on_direct_inserts alembic upgrade head
+occupancy defaults {'meeting_room': False, 'talk_room': False, 'multi_hall': False, 'studio': False, 'private_office': True, 'open_area': True}
+PASSED
+tests/test_space_postgres.py::test_explicit_override_facilities_and_five_states_round_trip alembic upgrade head
+round-tripped states ('available', 'reserved', 'leased', 'maintenance', 'disabled')
+PASSED
+tests/test_space_postgres.py::test_floor_and_unit_codes_unique_per_site alembic upgrade head
+uq_floor_site_code 23505
+uq_unit_site_code 23505
+same codes in another site accepted for both tables
+PASSED
+tests/test_space_postgres.py::test_scoped_foreign_key_and_domain_constraints alembic upgrade head
+fk_unit_scoped_floor 23503
+fk_unit_scoped_floor 23503
+ck_unit_type 23514
+ck_unit_status 23514
+ck_unit_capacity 23514
+ck_unit_facilities 23514
+PASSED
+tests/test_space_postgres.py::test_orm_flush_resolves_database_defaults_for_mixed_batch alembic upgrade head
+ORM mixed insert + refresh {'meeting_room': False, 'talk_room': False, 'studio': False, 'multi_hall': False, 'private_office': True, 'open_area': True}
+PASSED
+tests/test_space_postgres.py::test_number_unique_across_floors_even_after_soft_delete alembic upgrade head
+uq_unit_site_code 23505
+uq_unit_site_code 23505
+uq_floor_site_code 23505
+PASSED
+tests/test_space_postgres.py::test_areas_are_exact_nonnegative_decimals alembic upgrade head
+ck_floor_rentable_area 23514
+ck_unit_capacity 23514
+PASSED
+tests/test_space_postgres.py::test_catalog_and_copy_defaults alembic upgrade head
+catalog audit + COPY six defaults [True, True, False, False, False, False]
+PASSED
+tests/test_space_postgres.py::test_no_nonfinite_area alembic upgrade head
+ck_floor_rentable_area 23514
+ck_unit_capacity 23514
+PASSED
+tests/test_space_postgres.py::test_competing_writers_cannot_commit_duplicate_floor alembic upgrade head
+concurrent number collision: exactly one committed, one 23505
+PASSED
+
+- generated xml file: results.xml -
+============================= 15 passed in 11.27s ==============================
